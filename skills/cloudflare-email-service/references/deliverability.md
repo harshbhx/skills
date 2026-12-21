@@ -19,7 +19,7 @@ Consider adding a **DMARC** record if you don't have one: `v=DMARC1; p=quarantin
 
 **Hard bounces** — permanent failures (address doesn't exist, domain doesn't exist). Never retried. Address auto-added to suppression list. Sending to suppressed address returns `E_RECIPIENT_SUPPRESSED`.
 
-**Soft bounces** — temporary failures (mailbox full, server down, greylisting). Cloudflare auto-retries with exponential backoff.
+**Soft bounces** — temporary failures (mailbox full, server down, greylisting). Cloudflare auto-retries with exponential backoff and can suppress the address temporarily.
 
 ## Suppression Lists
 
