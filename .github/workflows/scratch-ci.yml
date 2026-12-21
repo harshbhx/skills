@@ -1,0 +1,37 @@
+name: Scratch CI
+# Same commands as semgrep.yml and references-check.yml, plus a link check. Fork only, never part of a PR.
+on:
+  push:
+    branches:
+      - "scratch/**"
+permissions:
+  contents: read
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - run: pip install --user semgrep==1.160.0
+      - run: echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: semgrep scan --config=auto
+  references:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - run: python3 .github/scripts/check-reference-code-blocks.py
+      - name: Links in the changed file return markdown
+        run: |
+          set -eu
+          f=skills/cloudflare-email-service/references/deliverability.md
+          ! grep -n 'email/sending/suppression\b' "$f" | grep -v 'suppressions' || exit 1
+          fail=0
+          for u in $(grep -oE 'https://developers\.cloudflare\.com/[^) ]+' "$f" | sort -u); do
+            r=$(curl -sS -L -o /dev/null -w '%{http_code} %{content_type}' "$u")
+            echo "$r  $u"
+            case "$r" in 200\ text/markdown*) ;; *) fail=1;; esac
+          done
+          exit $fail
